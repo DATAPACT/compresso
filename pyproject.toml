@@ -1,0 +1,47 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "compresso"
+version = "0.2.0"
+description = "Minimal Finite Covering (MFC) dataset pruning for robust, compute-budgeted training."
+readme = "README.md"
+license = { file = "LICENSE" }
+authors = [{ name = "Tong Chen" }]
+requires-python = ">=3.9"
+keywords = ["coreset", "dataset pruning", "data selection", "minimal finite covering", "peft"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+# Core = MFC selection only (compresso.selection).
+dependencies = [
+    "numpy>=1.24",
+    "torch>=2.0",
+    "scikit-learn>=1.2",
+]
+
+[project.optional-dependencies]
+# SBERT text embeddings (compresso.embed)
+text = ["sentence-transformers>=2.6"]
+# HuggingFace datasets integration + compresso-prune CLI (compresso.hf)
+hf = ["datasets>=2.16", "sentence-transformers>=2.6"]
+# Everything the SPEFTR recipe needs on the Compresso side
+speftr = ["datasets>=2.16", "sentence-transformers>=2.6"]
+# Streamlit UI (main.py) — optional, not needed for the library
+ui = ["streamlit>=1.30", "plotly>=5.18", "pandas>=2.0", "torchvision>=0.15", "pillow>=10.0",
+      "matplotlib>=3.7", "wordcloud>=1.9", "datasets>=2.16", "sentence-transformers>=2.6"]
+# REST API (api.py)
+api = ["fastapi>=0.110", "uvicorn>=0.27", "pydantic>=2.0", "torchvision>=0.15", "pillow>=10.0",
+       "datasets>=2.16", "sentence-transformers>=2.6"]
+all = ["compresso[hf,ui,api]"]
+
+[project.scripts]
+compresso-prune = "compresso.cli:main"
+
+[project.urls]
+Paper = "https://arxiv.org/abs/2402.05675"
+
+[tool.setuptools]
+packages = ["compresso"]

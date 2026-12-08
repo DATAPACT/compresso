@@ -22,6 +22,37 @@ The core logic of Compresso resides in its greedy set-cover approximation algori
 
 Compresso includes an integrated PyTorch training session that enables users to execute robust optimization sequences on the condensed set. By adjusting the learning rate and epoch count, researchers can monitor the convergence of a robust classifier trained exclusively on the MFC anchors. Throughout the entire process, the tool provides real-time feedback via timestamped logs in the terminal console. These logs detail the progress of the manifold covering, the percentage of data accounted for in each iteration, and the final compression efficiency. This transparency allows for a granular understanding of the computational cost and the mathematical guarantees associated with the resulting condensed dataset.
 
+## Python Library (pip install)
+
+The MFC selection logic is packaged as the `compresso` library. Its core needs only numpy, torch and scikit-learn. The Streamlit UI and the REST API are optional extras.
+
+```bash
+pip install "compresso @ git+https://github.com/DATAPACT/compresso"            # core: MFC selection
+pip install "compresso[hf] @ git+https://github.com/DATAPACT/compresso"        # + HuggingFace datasets, SBERT, CLI
+pip install "compresso[ui,api] @ git+https://github.com/DATAPACT/compresso"    # + Streamlit UI and FastAPI server
+```
+
+```python
+from compresso import select_coreset, budget_to_num_examples, prune_dataset
+
+# Any (N, D) embedding matrix -> coreset of 100k rows (greedy k-center per partition)
+result = select_coreset(embeddings, budget=100_000, device="auto")
+keep = result.indices            # sorted row positions; result.effective_eta = covering radius
+
+# A HuggingFace dataset, embedded with SBERT, label balance preserved
+pruned, report, indices = prune_dataset(ds, keep_fraction=0.25, text_columns="text",
+                                        stratify_column="label")
+
+# Compute budget -> rows: 48 h at a measured 40 samples/s, 1 epoch
+n = budget_to_num_examples(48, 40, num_epochs=1)
+```
+
+The same pruning is available from the command line as `compresso-prune --help`. For millions of rows, `select_coreset` splits the data into k-means cells (`partition_size`, default 50,000) and covers each one with its share of the budget. Embeddings can be computed on several GPUs and cached so an interrupted job can resume (`--devices`, `--cache_dir`). `benchmarks/benchmark_selection.py` measures selection time. On an Apple M3 Max CPU, 200,000 rows reduced to 10% took 65 s.
+
+### SPEFTR integration
+
+`integrations/speftr/examples/compresso/` is a recipe for [SPEFTR](https://github.com/lrei/simple_peft_recipe). It takes a HuggingFace dataset and a compute budget, runs Compresso to produce the pruned dataset, and then trains it with `PESFT` (LoRA). It includes a Slurm template for a 3–4M-row dataset on 4× A100 for 2 days, and a before/after compute table. See its [README](integrations/speftr/examples/compresso/README.md).
+
 ## Source Work
 
 This repository implements the minimal finite covering problem and its application, and is the official source code for paper "[Is Adversarial Training with Compressed Datasets Effective?](https://arxiv.org/abs/2402.05675)" (Chen & Selvan. 2025).
