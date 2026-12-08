@@ -1,6 +1,6 @@
 ### Compresso 0.2.0
 
-- Release date: 2026-12-08
+- Release date: 2026-12-09
 - Repository: https://github.com/DATAPACT/compresso
 - Release/tag: https://github.com/DATAPACT/compresso/releases/tag/v0.2.0
 - Release owner/contact: Tong Chen, University of Copenhagen (UCPH)
